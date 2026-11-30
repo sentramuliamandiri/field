@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261130143851"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261130151242"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ===== v41 mobile-first layer (HP Android & iOS) ===== */
 #bnav,#fab,#moreSheet{display:none}
 @media (max-width:640px){
@@ -827,10 +827,10 @@ button.ghq,.btn-q,[data-act="quote"]{background:#eef3fb}
 <div id="overlay"></div><div id="overlay2"></div>
 <div id="toast" class="toast" hidden></div>
 
-<link rel="stylesheet" href="supa.css?v=20261130143851">
-<script src="config.js?v=20261130143851"></script>
+<link rel="stylesheet" href="supa.css?v=20261130151242">
+<script src="config.js?v=20261130151242"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=20261130143851"></script>
+<script src="supa.js?v=20261130151242"></script>
 <script>
 const STATUSES=[
  {k:"baru",l:"Belum Diproses",c:"--s-baru"},
@@ -1500,7 +1500,7 @@ function openOutcome(ids){
     const b=$("#o_save");b.disabled=true;b.textContent="Menyimpan…";
     try{for(let k=0;k<todo.length;k+=8)await Promise.all(todo.slice(k,k+8).map(r=>{const i=S.items.find(x=>x.id===r.id)||{};const WONS=["po","beli","kirim","tiba"];
         if(r.won==="undo")return S.db.doc("items/"+r.id).update(stamp({...PO_CLEAR,status:prePoStatus(i),lostReason:"",lostNote:""}));
-        const p=r.won?{status:WONS.includes(i.status)?i.status:"po",poNo:po||i.poNo||"",poDate:pd,lostReason:"",lostNote:"",orderedGrade:r.og||"",orderedMode:r.om||""}:{status:"kalah",lostReason:r.reason,lostNote:r.note,lostAt:today()};
+        const p=r.won?{status:WONS.includes(i.status)&&i.soId?i.status:"po",poNo:po||i.poNo||"",poDate:pd,lostReason:"",lostNote:"",orderedGrade:r.og||"",orderedMode:r.om||""}:{status:"kalah",lostReason:r.reason,lostNote:r.note,lostAt:today()};
         return S.db.doc("items/"+r.id).update(stamp(p))}));
       {const U=todo.filter(r=>r.won==="undo").map(r=>prev.find(x=>x.id===r.id)).filter(x=>x&&x.data.cpoId&&S.cpos?.[x.data.cpoId]);const by={};U.forEach(x=>(by[x.data.cpoId]=by[x.data.cpoId]||new Set()).add(x.id));
         for(const [cid,set] of Object.entries(by)){const P=S.cpos[cid];const lines=(P.lines||[]).filter(l=>!set.has(l.itemId));const rec={...P,lines,total:lines.reduce((t,l)=>t+(Number(l.price)||0)*(Number(l.qty)||0),0),updatedAt:Date.now()};delete rec.id;await S.db.doc("cpo/"+cid).set(rec);S.cpos[cid]={id:cid,...rec}}}
@@ -1973,7 +1973,7 @@ function openCpoUpload(pre={}){
       const rec={no,date:head.poDate||today(),customer:c,quoteId:qid||"",quoteNo:qid?S.quotes[qid]?.no||"":"",rfqIds:[...new Set(L.map(l=>S.items.find(i=>i.id===l.itemId)?.rfqId).filter(Boolean))],
         lines:L,total:L.reduce((s,l)=>s+l.price*l.qty,0),fileId,fileName,shipMode:head.shipMode||"",createdAt:now,createdBy:S.myId||""};
       await S.db.doc("cpo/"+id).set(rec);
-      const ups=L.filter(l=>l.itemId).map(l=>{const it=S.items.find(i=>i.id===l.itemId)||{};return [l.itemId,{status:["beli","kirim","tiba"].includes(it.status)?it.status:"po",poNo:no,poDate:rec.date,cpoId:id,poQty:l.qty,poPrice:l.price,orderedGrade:l.grade,orderedMode:l.mode,lostReason:"",lostNote:""}]});
+      const ups=L.filter(l=>l.itemId).map(l=>{const it=S.items.find(i=>i.id===l.itemId)||{};return [l.itemId,{status:it.soId?it.status:"po",poNo:no,poDate:rec.date,cpoId:id,poQty:l.qty,poPrice:l.price,orderedGrade:l.grade,orderedMode:l.mode,lostReason:"",lostNote:""}]});
       if(lostOn&&qid)lines.filter(l=>!l.inc&&l.itemId).forEach(l=>{const it=S.items.find(i=>i.id===l.itemId);if(it&&!["batal","tiba","beli","kirim","po"].includes(it.status))ups.push([l.itemId,{status:"kalah",lostReason:"Tidak masuk PO",lostNote:`PO ${no}`,lostAt:today()}])});
       for(let i=0;i<ups.length;i+=8)await Promise.all(ups.slice(i,i+8).map(([iid,p])=>S.db.doc("items/"+iid).update(stamp(p))));
       S.cpos={...(S.cpos||{}),[id]:{id,...rec}};let made=0;if(L.some(l=>!l.itemId)){made=L.filter(l=>!l.itemId).length;await ensureCpoItems(id)}
@@ -2014,7 +2014,7 @@ function openCpoView(id){const p=(S.cpos||{})[id];if(!p)return;
 
 
 /* revisi PO customer: barang yang sudah dipesan ke supplier dikunci; barang yang dikeluarkan dari PO kembali ke status sebelumnya */
-const cpoLocked=it=>!!it&&(!!it.soId||["beli","kirim","tiba"].includes(it.status));
+const cpoLocked=it=>!!it&&!!it.soId;
 const prePoStatus=it=>(it.sellOpts||[]).length||it.sellPrice||it.quoteNo?"tawar":quotesOf(it).length?"cari":"baru";
 const PO_CLEAR={poNo:"",poDate:"",cpoId:"",poQty:"",poPrice:"",orderedGrade:"",orderedMode:""};
 async function releaseFromCpo(ids,cpoId,force){const rid="po-"+cpoId;
@@ -2573,6 +2573,8 @@ function toastUndo(msg,prev){const t=$("#toast");t.innerHTML=`${esc(msg)} <butto
   $("#undoBtn").onclick=async()=>{t.hidden=true;try{for(let i=0;i<prev.length;i+=8)await Promise.all(prev.slice(i,i+8).map(p=>S.db.doc("items/"+p.id).update(stamp(p.data))));toast("Perubahan dibatalkan")}catch(e){fail(e)}};
   toast.h=setTimeout(()=>t.hidden=true,8000)}
 async function setStatusMany(ids,st){
+  if(["beli","kirim"].includes(st)){const need=ids.filter(id=>{const i=S.items.find(x=>x.id===id);return i&&i.status==="po"&&!i.soId});
+    if(need.length){toast(`${need.length} barang sudah di-PO customer tapi belum ada order ke supplier. Buat order dulu.`);openSoBuilder(need);ids=ids.filter(id=>!need.includes(id));if(!ids.length)return}}
   const prev=ids.map(id=>{const it=S.items.find(x=>x.id===id)||{};return {id,data:{status:it.status||"baru",bought:it.bought||"",arrived:it.arrived||""}}});
   try{await runBatch(ids,{status:st});toastUndo(`${ids.length} item → ${ST[st].l}`,prev)}catch(e){fail(e)}
 }
@@ -3229,7 +3231,9 @@ document.addEventListener("click",e=>{
 document.addEventListener("click",e=>{document.querySelectorAll("details.mm[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})},true);
 document.addEventListener("change",async e=>{
   const t=e.target;
-  if(t.dataset.stid){const id=t.dataset.stid,v=t.value;t.style.setProperty("--c",`var(${ST[v].c})`);const it=S.items.find(i=>i.id===id);const p={status:v};
+  if(t.dataset.stid){const id=t.dataset.stid,v=t.value;const it=S.items.find(i=>i.id===id);
+    if(["beli","kirim"].includes(v)&&it&&it.status==="po"&&!it.soId){t.value=it.status;toast("Barang ini sudah di-PO customer. Buat order ke supplier dulu supaya tercatat dan muncul di gudang.");openSoBuilder([id]);return}
+    t.style.setProperty("--c",`var(${ST[v].c})`);const p={status:v};
     if(v==="beli"&&!it?.bought)p.bought=today();if(v==="tiba"&&!it?.arrived)p.arrived=today();
     if(await saveItem(id,p))toast("Status: "+ST[v].l)}
   if(t.id==="bulkSt"&&t.value){const ids=[...S.sel];S.sel.clear();await setStatusMany(ids,t.value)}
