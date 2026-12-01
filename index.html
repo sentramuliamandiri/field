@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261201134731"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261201173126"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ===== v41 mobile-first layer (HP Android & iOS) ===== */
 #bnav,#fab,#moreSheet{display:none}
 @media (max-width:640px){
@@ -568,6 +568,7 @@ a{color:var(--ink)}
 .cp-ql{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;margin-top:4px}
 .cp-q{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:8px;background:#fff}
 .cp-q>span:first-child{display:flex;flex-direction:column}.cp-q:hover{border-color:var(--accent);background:#f2f9f4}
+.pe-fillg{display:inline-flex;align-items:stretch}.pe-fillg button{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0}.pe-fillg select{border-top-left-radius:0;border-bottom-left-radius:0;width:auto;padding:4px 8px;font-weight:700;color:var(--accent)}
 .sog-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.buy-seg{margin-bottom:12px;display:inline-flex}.buy-seg button{padding:8px 14px}.ecom-tag{font-size:11px;font-weight:600;color:#9a5b00;background:#fff3dc;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .cp-head{display:grid;grid-template-columns:1.2fr 1.2fr 1fr .8fr .8fr;gap:10px}
 .cp-info{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--sunk)}
@@ -828,10 +829,10 @@ button.ghq,.btn-q,[data-act="quote"]{background:#eef3fb}
 <div id="overlay"></div><div id="overlay2"></div>
 <div id="toast" class="toast" hidden></div>
 
-<link rel="stylesheet" href="supa.css?v=20261201134731">
-<script src="config.js?v=20261201134731"></script>
+<link rel="stylesheet" href="supa.css?v=20261201173126">
+<script src="config.js?v=20261201173126"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=20261201134731"></script>
+<script src="supa.js?v=20261201173126"></script>
 <script>
 const STATUSES=[
  {k:"baru",l:"Belum Diproses",c:"--s-baru"},
@@ -1657,7 +1658,7 @@ function openPriceEditor(ids,opt={}){const OV=opt.stack?$("#overlay2"):$("#overl
        return `<div class="pe-fbar">${l||u?`Ongkir pengiriman ke ${esc(r.customer||"customer")} (total RFQ): ${l?`laut <b>${rp(r.ongkirL)}</b>`:""}${l&&u?" · ":""}${u?`udara <b>${rp(r.ongkirU)}</b>`:""} — sudah dibagi ke biaya di bawah.`:`<span class="late-tag">Ongkir pengiriman RFQ ini belum diisi</span> Biaya di bawah masih modal saja.`} ${canW()&&rids.length===1&&!opt.stack?`<button type="button" class="linkbtn" data-freight="${rids[0]}">${l||u?"Ubah":"Isi ongkir"}</button>`:""}</div>`})()}
      ${canSell?`<div class="pe-form pe-oform"><div class="pe-lbl">Jenis barang <span class="sub">— opsional. Klik untuk menambah/menamai baris, atau langsung isi harga di bawah</span></div><div class="chips pe-addchips">${GRADES.map(g=>`<button type="button" class="chip" data-addg="${g}" style="--c:var(${GCOL[g]||"--s-tawar"})">${g}</button>`).join("")}<button type="button" class="chip" data-addg="*">LAINNYA…</button><input id="pe_addo" class="sm" placeholder="tulis jenis, lalu Enter" hidden style="max-width:200px"></div></div>`:""}
      <div id="pe_o"></div>
-     ${canSell?`<div class="bar" style="margin-top:8px"><button type="button" class="sm" id="pe_fill">Isi otomatis dari biaya +${S.markup}%</button><select id="pe_addg" hidden aria-hidden="true"><option value=""></option></select></div>`:""}
+     ${canSell?`<div class="bar" style="margin-top:8px"><span class="pe-fillg"><button type="button" class="sm" id="pe_fill">Isi otomatis dari biaya +</button><select id="pe_mk" aria-label="Persen markup">${[...new Set([10,15,20,25,30,35,40,45,50,60,70,80,90,100,S.markup].filter(v=>v>0))].sort((a,b)=>a-b).map(v=>`<option value="${v}" ${v===S.markup?"selected":""}>${v}%</option>`).join("")}</select></span><select id="pe_addg" hidden aria-hidden="true"><option value=""></option></select></div>`:""}
     </section>
     <datalist id="dlGradeO">${[...new Set([...GRADES,...[...knownGrades()]])].map(g=>`<option value="${esc(g)}">`).join("")}</datalist>
     <datalist id="dlSupPe">${supList.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
@@ -1747,8 +1748,10 @@ function openPriceEditor(ids,opt={}){const OV=opt.stack?$("#overlay2"):$("#overl
       if(!saved){drawO();return}
       b.disabled=true;const opts=[...O.entries()].map(([gg,o])=>({g:gg,...o})).filter(o=>o.d!==""||o.l!=="");
       if(await setSellOpts(ids,opts)){its.forEach(it=>{it.sellOpts=(it.sellOpts||[]).filter(o=>o.g!==g)});drawO();toast(`Harga tawar ${g} dihapus`)}else{if(prev)O.set(g,prev);drawO()}});
-    $("#pe_fill").onclick=()=>{let n=0;offerGrades().forEach(g=>{const o=O.get(g)||{d:"",l:""};const cl=costM(g,"l"),cu=hasL(g,"d")?costM(g,"d"):null;
-        if(o.l===""&&cl>0){o.l=sug(cl);n++}if(o.d===""&&cu>0){o.d=sug(cu);n++}O.set(g,o)});drawO();
+    let prevMk=null;if($("#pe_mk"))$("#pe_mk").onchange=e=>{prevMk=S.markup;S.markup=Number(e.target.value)||0;try{localStorage.setItem("smm_markup",String(S.markup))}catch{}const m=$("#markup");if(m)m.value=S.markup;$("#pe_fill").click()};
+    const AV=new Map();/* nilai yang diisi otomatis; boleh ditimpa saat persen diganti */
+    $("#pe_fill").onclick=()=>{let n=0;offerGrades().forEach(g=>{const o=O.get(g)||{d:"",l:""};const cl=costM(g,"l"),cu=hasL(g,"d")?costM(g,"d"):null;const a=AV.get(g)||{};const old=c=>prevMk!=null&&c>0?Math.round(c*(1+prevMk/100)/100)*100:null;
+        if((o.l===""||o.l===a.l||o.l===old(cl))&&cl>0){o.l=sug(cl);a.l=o.l;n++}if((o.d===""||o.d===a.d||o.d===old(cu))&&cu>0){o.d=sug(cu);a.d=o.d;n++}AV.set(g,a);O.set(g,o)});drawO();
       $("#pe_msg").textContent=n?`${n} harga diisi dari biaya (modal + ongkir) +${S.markup}%. Periksa, lalu Simpan.`:"Semua harga yang bisa dihitung sudah terisi."};
     $("#pe_save").onclick=async()=>{const opts=offerGrades().map(g=>({g,...(O.get(g)||{d:"",l:""})})).filter(o=>o.d!==""||o.l!=="");
       const b=$("#pe_save");b.disabled=true;if(await setSellOpts(ids,opts)){closeMe();toast(opts.length?`Harga tawar ${opts.map(o=>o.g).join(", ")} disimpan`:"Harga tawar dikosongkan")}else b.disabled=false}}
