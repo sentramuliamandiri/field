@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261201173126"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261201175219"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ===== v41 mobile-first layer (HP Android & iOS) ===== */
 #bnav,#fab,#moreSheet{display:none}
 @media (max-width:640px){
@@ -829,10 +829,10 @@ button.ghq,.btn-q,[data-act="quote"]{background:#eef3fb}
 <div id="overlay"></div><div id="overlay2"></div>
 <div id="toast" class="toast" hidden></div>
 
-<link rel="stylesheet" href="supa.css?v=20261201173126">
-<script src="config.js?v=20261201173126"></script>
+<link rel="stylesheet" href="supa.css?v=20261201175219">
+<script src="config.js?v=20261201175219"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=20261201173126"></script>
+<script src="supa.js?v=20261201175219"></script>
 <script>
 const STATUSES=[
  {k:"baru",l:"Belum Diproses",c:"--s-baru"},
@@ -1283,7 +1283,7 @@ function openQuote(ids,qid,opt={}){
       <label class="toggle" style="align-self:end"><input type="checkbox" id="q_sig" ${c.sig!==false?"checked":""}> Sertakan tanda tangan & cap</label>
       <div class="bar" style="align-self:end"><button type="button" id="s_save">Simpan sebagai default</button></div></div></details>
    </div>
-   <div class="df"><span class="sub" id="q_sum" style="margin-right:auto"></span><button type="button" data-close="1">Tutup</button><button type="button" id="q_draftpdf">PDF draft</button><button type="button" id="q_draftxls">Excel draft</button><button type="button" class="primary" id="q_submit">${S.isApprover?"Setujui & unduh PDF":"Ajukan ke pimpinan"}</button></div></div></div>`;
+   <div class="df"><span class="sub" id="q_sum" style="margin-right:auto"></span><button type="button" data-close="1">Tutup</button><button type="button" id="q_draftpdf">PDF draft</button><button type="button" id="q_draftxls">Excel draft</button>${S.isApprover?`<button type="button" id="q_submit_only">Setujui</button>`:""}<button type="button" class="primary" id="q_submit">${S.isApprover?"Setujui & unduh PDF":"Ajukan ke pimpinan"}</button></div></div></div>`;
   renderQuoteTbl();
   Q.editId=eq&&!opt.dup?qid:null;
   if(eq){const d=qData(eq);for(const k of ["no","date","name","address","country","phone","attn","cc","priceTerms","deliveryTime","validityQ","paymentTerms","vat","signer"])if($("#q_"+k)&&d[k]!=null)$("#q_"+k).value=d[k];
@@ -1306,9 +1306,10 @@ function openQuote(ids,qid,opt={}){
   $("#q_name").addEventListener("change",()=>{const c=findCust($("#q_name").value.trim());if(!c)return;["address","country","phone","attn","cc"].forEach(k=>{if(c[k]!=null&&$("#q_"+k))$("#q_"+k).value=c[k]});if(c.name)$("#q_name").value=c.name;toast("Data perusahaan "+c.name+" diisi otomatis")});
   $("#q_draftpdf").onclick=()=>{const d=quoteData();downloadQuote({no:d.no,d},false)};
   $("#q_draftxls").onclick=()=>{const d=quoteData();downloadQuote({no:d.no,d},false,"xlsx")};
-  $("#q_submit").onclick=async()=>{const b=$("#q_submit");b.disabled=true;const r=await submitQuote(S.isApprover);b.disabled=false;if(!r)return;closeOverlay();S.tab="quotes";S.qFilter="";render();
-    if(S.isApprover){toast(`Quotation ${r.rec.no} disetujui`);downloadQuote({id:r.id,...r.rec},true)}
+  const doSubmit=async(pdf,b)=>{const bs=["#q_submit","#q_submit_only"].map(x=>$(x)).filter(Boolean);bs.forEach(x=>x.disabled=true);const r=await submitQuote(S.isApprover);bs.forEach(x=>x.disabled=false);if(!r)return;closeOverlay();S.tab="quotes";S.qFilter="";render();
+    if(S.isApprover){if(pdf){toast(`Quotation ${r.rec.no} disetujui`);downloadQuote({id:r.id,...r.rec},true)}else toast(`Quotation ${r.rec.no} disetujui · PDF/Excel bisa diunduh kapan saja dari daftar Quotation`)}
     else{const t=$("#toast");t.innerHTML=`Diajukan ke pimpinan. <a class="btn sm undo" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(notifyText({id:r.id,...r.rec}))}">Kabari via WA</a>`;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,10000)}};
+  $("#q_submit").onclick=()=>doSubmit(true);if($("#q_submit_only"))$("#q_submit_only").onclick=()=>doSubmit(false);
 }
 function frInfo(){const el=$("#q_frinfo");if(!el)return;const l=rpVal($("#q_fl").value),u=rpVal($("#q_fu").value);const ids=[...new Set(Q.rows.filter(r=>r.inc).map(r=>r.id))];const tot=ids.map(id=>S.items.find(x=>x.id===id)).filter(Boolean).reduce((s,i)=>s+itemW(i),0);
   const M=Q.mode||"lu";el.innerHTML=!(M==="u"?u>0:M==="l"?l>0:(l>0||u>0))?`<span class="late-tag">Isi ongkir ${M==="u"?"udara":"laut"}</span> agar pimpinan bisa menghitung harga tawar.`:tot>0?`Dibagi ke ${ids.length} barang sesuai nilai modal (${rp(tot)}): ${l>0?`laut ${(l/tot*100).toFixed(1).replace(".",",")}%`:""}${l>0&&u>0?" · ":""}${u>0?`udara ${(u/tot*100).toFixed(1).replace(".",",")}%`:""} dari nilai barang.`:"Dibagi rata per barang (harga supplier belum lengkap)."}
@@ -2595,7 +2596,7 @@ function openReview(qid){
     <div class="bar"><span id="rTot"></span><span class="sub">Terms: ${esc([q.d?.priceTerms,q.d?.deliveryTime,q.d?.validityQ,q.d?.paymentTerms,q.d?.vat].filter(Boolean).join(" · "))}</span></div>
     <label class="f">Catatan untuk admin (wajib jika minta revisi)<textarea id="r_note" rows="2" style="font-family:var(--f-body);font-size:14px" placeholder="mis. harga item no. 2 terlalu tinggi, turunkan ke 210.000"></textarea></label>
    </div>
-   <div class="df"><button type="button" class="ghost" id="r_draft" style="margin-right:auto">Lihat PDF draft</button><button type="button" class="ghost" id="r_draftx">Excel draft</button><button type="button" class="danger" id="r_rev">Minta revisi</button><button type="button" class="primary" id="r_ok">Setujui</button></div></div></div>`;
+   <div class="df"><button type="button" class="ghost" id="r_draft" style="margin-right:auto">Lihat PDF draft</button><button type="button" class="ghost" id="r_draftx">Excel draft</button><button type="button" class="danger" id="r_rev">Minta revisi</button><button type="button" id="r_ok">Setujui</button><button type="button" class="primary" id="r_okpdf">Setujui & unduh PDF</button></div></div></div>`;
   const mgs=(v,c)=>c>0&&Number(v)>0?`<span class="mg ${v<c?"neg":""}" style="display:inline">${((v-c)/v*100).toFixed(1).replace(".",",")}%</span>`:"—";
   const recalc=()=>{let tot=0,cost=0,miss=0;rows.forEach((r,k)=>{const it=S.items.find(x=>x.id===r.id)||{};const cl=CM(it,costGrade(r),"l"),cu=CM(it,costGrade(r),"d");const p=P[k];const em=EM(r);const useL=em==="l"||(em==="lu"&&p.l!=="");const c=useL?cl:cu;const q2=Number(r.qty)||0;const pr=em==="l"?p.l:em==="u"?p.d:(p.l!==""?p.l:p.d);
       if(rows[k].ns){$("#rm"+k).innerHTML="—";return}
@@ -2615,10 +2616,12 @@ function openReview(qid){
     try{await saveOptsFromRows(withP());
       await S.db.doc(`appr/${S.myId}/q/${q.id}`).set({status:"revision",note,by:S.myId||"",at:Date.now(),submittedAt:q.submittedAt});closeOverlay();toast("Dikembalikan ke admin untuk revisi")}
     catch(e){if(e?.code==="invalid_argument")toast("Tidak tersimpan: akun ini belum ditunjuk sebagai penyetuju.");else fail(e)}};
-  $("#r_ok").onclick=async()=>{const miss=recalc();if(miss&&!S.revMissOk){S.revMissOk=true;toast(`${miss} baris belum ada harga tawar. Klik Setujui sekali lagi untuk tetap menyetujui.`);return}S.revMissOk=false;
-    const b=$("#r_ok");b.disabled=true;if(await approveQuote(q,$("#r_note").value.trim(),P)){closeOverlay();toast(`Quotation ${q.no} disetujui`);
+  const okBtn=pdf=>async()=>{const miss=recalc();if(miss&&!S.revMissOk){S.revMissOk=true;toast(`${miss} baris belum ada harga tawar. Klik tombol setujui sekali lagi untuk tetap menyetujui.`);return}S.revMissOk=false;
+    const b=$("#r_ok"),b2=$("#r_okpdf");b.disabled=b2.disabled=true;if(await approveQuote(q,$("#r_note").value.trim(),P)){closeOverlay();
+      if(pdf){toast(`Quotation ${q.no} disetujui`);downloadQuote({...q},true);return}
       const t=$("#toast");t.innerHTML=`Quotation ${esc(q.no)} disetujui <button type="button" class="undo" id="dlNow">Unduh PDF</button> <button type="button" class="undo" id="dlNowX">Unduh Excel</button>`;t.hidden=false;clearTimeout(toast.h);$("#dlNow").onclick=()=>{t.hidden=true;downloadQuote({...q},true)};$("#dlNowX").onclick=()=>{t.hidden=true;downloadQuote({...q},true,"xlsx")};toast.h=setTimeout(()=>t.hidden=true,9000)}
-    else b.disabled=false};
+    else b.disabled=b2.disabled=false};
+  $("#r_ok").onclick=okBtn(false);$("#r_okpdf").onclick=okBtn(true);
 }
 function notifyText(q){return `Pak Benny, mohon persetujuan quotation *${q.no}* untuk *${q.d?.name||""}* (${(q.d?.rows||[]).length} item, total ${rp(qTotal(q))}).\nSilakan buka aplikasi Tracking Pengadaan → tab *Quotation* → Tinjau.\nTerima kasih.`}
 
