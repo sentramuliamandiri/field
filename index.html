@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261209132817"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261209133157"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ===== v41 mobile-first layer (HP Android & iOS) ===== */
 #bnav,#fab,#moreSheet{display:none}
 @media (max-width:640px){
@@ -829,10 +829,10 @@ button.ghq,.btn-q,[data-act="quote"]{background:#eef3fb}
 <div id="overlay"></div><div id="overlay2"></div>
 <div id="toast" class="toast" hidden></div>
 
-<link rel="stylesheet" href="supa.css?v=20261209132817">
-<script src="config.js?v=20261209132817"></script>
+<link rel="stylesheet" href="supa.css?v=20261209133157">
+<script src="config.js?v=20261209133157"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=20261209132817"></script>
+<script src="supa.js?v=20261209133157"></script>
 <script>
 const STATUSES=[
  {k:"baru",l:"Belum Diproses",c:"--s-baru"},
@@ -2357,7 +2357,8 @@ function followText(q){const d=qData(q);return `Selamat ${(()=>{const h=new Date
 function supFollowText(o){const its=(o.lines||[]).filter(l=>{const i=S.items.find(x=>x.id===l.itemId);return i&&OPEN_IN.has(i.status)});return `Selamat ${(()=>{const h=new Date().getHours();return h<11?"pagi":h<15?"siang":h<18?"sore":"malam"})()},\n\nMohon info status pengiriman PO kami *${o.no}* tanggal ${dShort(o.date)} (jadwal tiba ${dShort(o.eta)}). Barang yang belum kami terima:\n${its.map((l,i)=>`${i+1}. ${[l.part,l.desc].filter(Boolean).join(" ")} – ${l.qty} ${l.unit||""}`).join("\n")}\n\nKapan estimasi pengirimannya? Terima kasih.\nPT. Sentra Mulia Mandiri`}
 
 /* --- 0. roles & protected offer prices --- */
-function trustedIds(){const a=(S.roles?.approvers||[]).filter(Boolean);return a.length?a:(S.roles?.ownerId?[S.roles.ownerId]:[])}
+/* penyetuju = semua pimpinan + pemilik (pemilik selalu punya hak yang sama dengan pimpinan) */
+function trustedIds(){const a=(S.roles?.approvers||[]).filter(Boolean);const o=S.roles?.ownerId;return o&&!a.includes(o)?[...a,o]:a}
 function computeRole(){const t=trustedIds();S.isApprover=!!S.myId&&t.includes(S.myId);if(!t.length&&S.isOwner)S.isApprover=true;
   S.isGudang=!!S.myId&&(S.roles?.gudang||[]).includes(S.myId)&&!S.isApprover&&!S.isOwner;
   const w=$("#who");if(w&&S.me){w.hidden=false;w.textContent=`${S.me?.name||"Anda"} · ${S.isApprover?"Pimpinan / penyetuju":S.isGudang?"Gudang":"Admin"}${S.isOwner?" · Pemilik":""}`}
@@ -2387,7 +2388,7 @@ function openRoles(){
   const sel=new Set(S.roles?.approvers||[]);const gsel=new Set(S.roles?.gudang||[]);
   $("#overlay").innerHTML=`<div class="scrim" data-close="1"></div><div class="modal"><div class="box" style="width:min(620px,100%)" role="dialog" aria-label="Peran">
    <div class="dh"><h2>Pengaturan peran</h2><button type="button" class="ghost" data-close="1" aria-label="Tutup">✕</button></div>
-   <div class="db"><p class="sub" style="margin:0"><b>Penyetuju</b>: boleh mengisi harga tawar dan menyetujui quotation. <b>Gudang</b>: hanya melihat daftar barang yang akan datang dan mencatat penerimaan, tanpa harga. Orang lain bekerja sebagai admin. Daftar ini hanya bisa diubah oleh pemilik aplikasi. Orang baru muncul di sini setelah membuka aplikasi sekali.</p>
+   <div class="db"><p class="sub" style="margin:0"><b>Penyetuju</b>: boleh mengisi harga tawar dan menyetujui quotation. <b>Gudang</b>: hanya melihat daftar barang yang akan datang dan mencatat penerimaan, tanpa harga. Orang lain bekerja sebagai admin. <b>Pemilik aplikasi selalu punya hak penyetuju.</b> Daftar ini hanya bisa diubah oleh pemilik aplikasi. Orang baru muncul di sini setelah membuka aplikasi sekali.</p>
     <div id="rolesList"></div></div>
    <div class="df"><button type="button" data-close="1">Batal</button><button type="button" class="primary" id="rolesSave">Simpan</button></div></div></div>`;
   const draw=()=>{if(!$("#rolesList"))return;$("#rolesList").innerHTML=mem.length?mem.sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([id,m])=>`<label class="toggle" style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;color:var(--fg)">
