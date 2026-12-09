@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261201175219"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261209132817"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ===== v41 mobile-first layer (HP Android & iOS) ===== */
 #bnav,#fab,#moreSheet{display:none}
 @media (max-width:640px){
@@ -829,10 +829,10 @@ button.ghq,.btn-q,[data-act="quote"]{background:#eef3fb}
 <div id="overlay"></div><div id="overlay2"></div>
 <div id="toast" class="toast" hidden></div>
 
-<link rel="stylesheet" href="supa.css?v=20261201175219">
-<script src="config.js?v=20261201175219"></script>
+<link rel="stylesheet" href="supa.css?v=20261209132817">
+<script src="config.js?v=20261209132817"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=20261201175219"></script>
+<script src="supa.js?v=20261209132817"></script>
 <script>
 const STATUSES=[
  {k:"baru",l:"Belum Diproses",c:"--s-baru"},
@@ -2089,28 +2089,39 @@ function renderSoList(){const b=$("#ordBody");const q=S.q.trim().toLowerCase();
     <thead><tr><th>No. order</th><th>Tanggal</th><th>Supplier</th><th class="num">Item</th><th class="num">Nilai</th><th>ETA</th><th>Diterima</th><th></th></tr></thead><tbody>
     ${SO.map(o=>{const its=(o.lines||[]).map(l=>S.items.find(i=>i.id===l.itemId)).filter(Boolean);const arr=its.filter(i=>i.status==="tiba").length;const late=o.eta&&o.eta<today()&&arr<its.length;
       return `<tr class="qrow" data-soview="${o.id}"><td><span class="pn">${esc(o.no)}</span></td><td>${dShort(o.date)}</td><td><b>${esc(o.supplier)}</b>${o.kind==="ecom"?` <span class="ecom-tag">🛒 beli langsung</span>`:""}</td><td class="num">${(o.lines||[]).length}</td><td class="num">${rp(o.total)||"—"}</td><td class="${late?"late-tag":""}">${o.eta?dShort(o.eta):"—"}</td><td>${arr}/${its.length}</td>
-       <td class="qa">${o.kind==="ecom"?"":`<button type="button" class="sm" data-sopdf="${o.id}">PDF</button><button type="button" class="sm" data-sowa="${o.id}">Salin WA</button>`}<button type="button" class="sm ghost" data-soview="${o.id}">Lihat</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="sub">Belum ada order ke supplier.</p>`)}
-function openSoBuilder(ids,sup,kind){
-  const its=ids.map(id=>S.items.find(i=>i.id===id)).filter(Boolean);if(!its.length)return;
+       <td class="qa">${o.kind==="ecom"?"":`<button type="button" class="sm" data-sopdf="${o.id}">PDF</button><button type="button" class="sm" data-sowa="${o.id}">Salin WA</button>`}<button type="button" class="sm ghost" data-soview="${o.id}">Lihat</button>${canW()&&o.kind!=="ecom"?`<button type="button" class="sm ghost" data-soedit="${o.id}" title="Ubah harga beli, qty, estimasi tiba">Ubah</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="sub">Belum ada order ke supplier.</p>`)}
+/* harga beli baru dari order → masuk Riwayat Harga supplier, supaya RFQ/quotation berikutnya pakai harga terbaru */
+async function syncSupPrice(lines,sup,no){const sk=supKey(sup);
+  for(const l of lines){const it=S.items.find(i=>i.id===l.itemId);if(!it||!(Number(l.price)>0))continue;
+    const q=quotesOf(it).find(x=>supKey(x.name||"")===sk&&normGrade(x.grade)===normGrade(l.grade||""));
+    if(q&&Number(q.price)===Number(l.price))continue;
+    await addSupplierQuote([it.id],{name:sup,grade:l.grade||"",price:Number(l.price),stock:q?.stock||"",note:`harga order ${no}`})}}
+const soRecvd=i=>!!i&&(i.status==="tiba"||Number(i.recvQty)>0||!!i.arrived);
+function openSoBuilder(ids,sup,kind,editId){
+  const E=editId?(S.sos||{})[editId]:null;if(editId&&!E){toast("Order tidak ditemukan");return}
+  if(E)ids=(E.lines||[]).map(l=>l.itemId);
+  const its=ids.map(id=>S.items.find(i=>i.id===id)).filter(Boolean);if(!its.length){if(E)toast("Barang di order ini sudah tidak ada");return}
   if(kind==="ecom")return openDirectBuy(its);
+  if(E)sup=E.supplier||"";
   if(sup==null){const ns=[...new Set(its.map(i=>supFor(i).name||"(belum ada supplier)"))];if(ns.length>1){closeOverlay();S.tab="orders";S.ordSeg="so";S.q="";$("#q").value="";render();window.scrollTo({top:0});toast(`Item ini dari ${ns.length} supplier berbeda (${ns.slice(0,3).join(", ")}). Buat order per supplier di bawah.`);return}}
   const supName=sup??supFor(its[0]).name;const sups=[...new Set([...Object.values(S.suppliers||{}).map(s=>s&&s.name),...S.items.flatMap(i=>quotesOf(i).map(q=>q.name))].filter(Boolean))].sort();
-  const L=its.map(i=>{const sf=supFor(i);const q=quotesOf(i).find(x=>x.name===supName&&(!i.orderedGrade||x.grade===i.orderedGrade));return {id:i.id,inc:true,qty:ordQty(i),price:q?q.price:(sf.price||""),grade:i.orderedGrade||sf.grade||""}});
+  const L=E?(E.lines||[]).filter(l=>S.items.some(i=>i.id===l.itemId)).map(l=>{const i=S.items.find(x=>x.id===l.itemId);return {id:l.itemId,inc:true,qty:Number(l.qty)||0,price:l.price===""||l.price==null?"":Number(l.price),grade:l.grade||"",was:Number(l.price)||0,lock:soRecvd(i)}})
+   :its.map(i=>{const sf=supFor(i);const q=quotesOf(i).find(x=>x.name===supName&&(!i.orderedGrade||x.grade===i.orderedGrade));return {id:i.id,inc:true,qty:ordQty(i),price:q?q.price:(sf.price||""),grade:i.orderedGrade||sf.grade||""}});
   $("#overlay").innerHTML=`<div class="scrim" data-close="1"></div><div class="modal"><div class="box" style="width:min(1000px,100%)" role="dialog" aria-label="Order ke supplier">
-   <div class="dh"><div><div class="sub">Langkah 2</div><h2>Order ke supplier</h2></div><button type="button" class="ghost" data-close="1" aria-label="Tutup">✕</button></div>
-   <div class="db">${buyKindSeg("so",its)}<div class="g4"><label class="f">No. order<input id="so_no" value="${esc(nextNo("soCounter","PO",0))}"></label><label class="f">Tanggal<input type="date" id="so_date" value="${today()}"></label>
-     <label class="f">Supplier *<input id="so_sup" list="dlSoSup" value="${esc(supName)}"></label><label class="f">Estimasi tiba di gudang *<input type="date" id="so_eta"></label></div>
+   <div class="dh"><div><div class="sub">${E?"Ubah order":"Langkah 2"}</div><h2>${E?`Ubah order ${esc(E.no)}`:"Order ke supplier"}</h2></div><button type="button" class="ghost" data-close="1" aria-label="Tutup">✕</button></div>
+   <div class="db">${E?`<div class="dupnote">Ubah harga beli, qty, estimasi tiba atau data supplier. Harga baru otomatis masuk <b>Riwayat Harga</b> supplier. Barang yang <b>dihilangkan centangnya</b> keluar dari order dan kembali ke "Perlu dibeli". Barang yang sudah diterima gudang tidak bisa dikeluarkan.</div>`:buyKindSeg("so",its)}<div class="g4"><label class="f">No. order<input id="so_no" value="${esc(E?E.no:nextNo("soCounter","PO",0))}"></label><label class="f">Tanggal<input type="date" id="so_date" value="${esc(E?.date||today())}"></label>
+     <label class="f">Supplier *<input id="so_sup" list="dlSoSup" value="${esc(supName)}"></label><label class="f">Estimasi tiba di gudang *<input type="date" id="so_eta" value="${esc(E?.eta||"")}"></label></div>
     <datalist id="dlSoSup">${sups.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
     <div class="g4"><label class="f" style="grid-column:span 2">Alamat supplier<input id="so_addr"></label><label class="f">Telepon<input id="so_phone"></label><label class="f">Attn.<input id="so_attn"></label></div>
-    <div class="g4"><label class="f">Pembayaran<input id="so_pay" value="${esc((S.settings||{}).soPay||"")}" placeholder="mis. Tempo 30 hari"></label><label class="f" style="grid-column:span 2">Dikirim ke<input id="so_ship" value="${esc((S.settings||{}).soShipTo||"")}" placeholder="mis. Gudang SMM, Jl. Taman Sari 10, Jakarta Pusat"></label>
-     <label class="f">Catatan<input id="so_note" placeholder="opsional"></label></div>
-    <div class="bar"><label class="toggle"><input type="checkbox" id="so_ppn" ${(S.settings||{}).soPpn?"checked":""}> Tambah PPN 11%</label><label class="toggle"><input type="checkbox" id="so_sig" checked> Sertakan tanda tangan & cap</label></div>
+    <div class="g4"><label class="f">Pembayaran<input id="so_pay" value="${esc(E?E.pay||"":(S.settings||{}).soPay||"")}" placeholder="mis. Tempo 30 hari"></label><label class="f" style="grid-column:span 2">Dikirim ke<input id="so_ship" value="${esc(E?E.shipTo||"":(S.settings||{}).soShipTo||"")}" placeholder="mis. Gudang SMM, Jl. Taman Sari 10, Jakarta Pusat"></label>
+     <label class="f">Catatan<input id="so_note" value="${esc(E?.note||"")}" placeholder="opsional"></label></div>
+    <div class="bar"><label class="toggle"><input type="checkbox" id="so_ppn" ${(E?E.ppn:(S.settings||{}).soPpn)?"checked":""}> Tambah PPN 11%</label><label class="toggle"><input type="checkbox" id="so_sig" ${E&&E.sig===false?"":"checked"}> Sertakan tanda tangan & cap</label></div>
     <div id="so_tbl"></div></div>
-   <div class="df"><span class="sub" id="so_sum" style="margin-right:auto"></span><button type="button" data-close="1">Batal</button><button type="button" class="primary" id="so_save">Simpan order</button></div></div></div>`;
-  const draw=()=>{$("#so_tbl").innerHTML=`<div class="tbl-wrap"><table class="tt" style="min-width:860px"><colgroup><col style="width:34px"><col><col style="width:120px"><col style="width:90px"><col style="width:140px"><col style="width:130px"></colgroup>
+   <div class="df"><span class="sub" id="so_sum" style="margin-right:auto"></span><button type="button" data-close="1">Batal</button><button type="button" class="primary" id="so_save">${E?"Simpan perubahan":"Simpan order"}</button></div></div></div>`;
+  const draw=()=>{$("#so_tbl").innerHTML=`<div class="tbl-wrap"><table class="tt" style="min-width:880px"><colgroup><col style="width:34px"><col><col style="width:110px"><col style="width:90px"><col style="width:200px"><col style="width:130px"></colgroup>
     <thead><tr><th></th><th>Barang</th><th>Jenis</th><th class="num">Qty</th><th class="num">Harga beli</th><th class="num">Jumlah</th></tr></thead><tbody>
-    ${L.map((l,k)=>{const i=S.items.find(x=>x.id===l.id);return `<tr class="${l.inc?"":"off"}"><td><input type="checkbox" data-sk="${k}" data-sf="inc" ${l.inc?"checked":""}></td><td>${itemCell(i)}<div class="sub pn">PO ${esc(i.poNo||"")}</div></td><td>${esc(l.grade||"—")}</td>
-     <td class="num"><input class="pin" style="width:70px" data-sk="${k}" data-sf="qty" value="${l.qty}"> <span class="sub">${esc(i.unit||"")}</span></td><td class="num"><input class="pin" style="width:120px" data-sk="${k}" data-sf="price" value="${l.price===""?"":fmtN(l.price)}"></td><td class="num">${l.price===""?"—":rp(l.price*l.qty)}</td></tr>`}).join("")}</tbody></table></div>`;
+    ${L.map((l,k)=>{const i=S.items.find(x=>x.id===l.id);const sell=Number(i.poPrice)||0;const warn=sell>0&&Number(l.price)>0&&Number(l.price)>=sell;return `<tr class="${l.inc?"":"off"}"><td><input type="checkbox" data-sk="${k}" data-sf="inc" ${l.inc?"checked":""} ${l.lock?'disabled title="Sudah diterima gudang"':""}></td><td>${itemCell(i)}<div class="sub pn">PO ${esc(i.poNo||"")}${l.lock?" · sudah diterima gudang":""}</div></td><td>${esc(l.grade||"—")}</td>
+     <td class="num"><input class="pin" style="width:70px" data-sk="${k}" data-sf="qty" value="${l.qty}" ${l.lock?"disabled":""}> <span class="sub">${esc(i.unit||"")}</span></td><td class="num"><input class="pin ${warn?"chk":""}" style="width:120px" data-sk="${k}" data-sf="price" value="${l.price===""?"":fmtN(l.price)}">${l.was&&Number(l.price)!==l.was?`<div class="sub">sebelumnya ${rp(l.was)}</div>`:""}${warn?`<div class="sub" style="color:var(--danger)">⚠ ≥ harga jual ke customer ${rp(sell)}</div>`:sell>0&&Number(l.price)>0?`<div class="sub">jual ${rp(sell)} · margin ${Math.round((sell-l.price)/sell*100)}%</div>`:""}</td><td class="num">${l.price===""?"—":rp(l.price*l.qty)}</td></tr>`}).join("")}</tbody></table></div>`;
     const inc=L.filter(l=>l.inc);$("#so_sum").innerHTML=`${inc.length} item · Total <b>${rp(inc.reduce((s,l)=>s+(Number(l.price)||0)*(Number(l.qty)||0),0))||"—"}</b>`;
     $("#so_tbl").querySelectorAll("[data-sk]").forEach(el=>el.addEventListener("change",()=>{const l=L[+el.dataset.sk];const f=el.dataset.sf;if(f==="inc")l.inc=el.checked;else if(f==="qty")l.qty=Number(String(el.value).replace(",","."))||0;else{const v=parsePrice(el.value);l.price=v==null?"":v}setTimeout(draw,0)}))};
   draw();
@@ -2119,8 +2130,9 @@ function openSoBuilder(ids,sup,kind){
   $("#so_sup").addEventListener("change",()=>{const s=$("#so_sup").value.trim();let ch=false;L.forEach(l=>{const i=S.items.find(x=>x.id===l.id);const q=quotesOf(i).find(x=>x.name===s&&(!l.grade||x.grade===l.grade));if(q&&q.price!==l.price){l.price=q.price;ch=true}});if(ch)draw()});
   $("#so_save").onclick=async()=>{const sp=$("#so_sup").value.trim(),no=$("#so_no").value.trim();if(!sp){toast("Isi nama supplier");$("#so_sup").focus();return}if(!no){toast("Isi nomor order");return}
     if(!$("#so_eta").value){toast("Isi estimasi tiba di gudang, supaya gudang & pengingat keterlambatan bisa bekerja");$("#so_eta").focus();$("#so_eta").classList.add("chk");return}
-    if(Object.values(S.sos||{}).some(o=>normNo(o.no)===normNo(no))){toast(`Nomor order ${no} sudah dipakai. Gunakan ${nextNo("soCounter","PO",0)}.`);$("#so_no").focus();return}
-    const inc=L.filter(l=>l.inc&&l.qty>0);if(!inc.length){toast("Tidak ada item yang dipilih");return}
+    if(Object.values(S.sos||{}).some(o=>o.id!==editId&&normNo(o.no)===normNo(no))){toast(`Nomor order ${no} sudah dipakai. Gunakan ${nextNo("soCounter","PO",0)}.`);$("#so_no").focus();return}
+    const inc=L.filter(l=>l.inc&&l.qty>0);if(!inc.length){toast(E?"Order harus berisi minimal 1 barang. Untuk membatalkan seluruh order, gunakan Hapus PO customer.":"Tidak ada item yang dipilih");return}
+    if(E)return saveSoEdit(sp,no,inc);
     const bt=$("#so_save");bt.disabled=true;bt.textContent="Menyimpan…";
     try{const id=S.db.collection("sorders").doc().id;const date=$("#so_date").value||today(),eta=$("#so_eta").value;
       const lines=inc.map(l=>{const i=S.items.find(x=>x.id===l.id);return {itemId:l.id,part:i.part||"",desc:i.desc||"",unit:i.unit||"",qty:l.qty,price:Number(l.price)||0,grade:l.grade||"",poNo:i.poNo||"",customer:S.rfqs[i.rfqId]?.customer||""}});
@@ -2129,8 +2141,21 @@ function openSoBuilder(ids,sup,kind){
       await S.db.doc("suppliers/"+supKey(sp)).set({...((S.suppliers||{})[supKey(sp)]||{}),name:sp,address:o.supAddr,phone:o.supPhone,attn:o.supAttn,updatedAt:Date.now()});
       await bumpCounter("soCounter",no);{const st={...(S.settings||{}),soPay:o.pay,soShipTo:o.shipTo,soPpn:o.ppn};await S.db.doc("settings/company").set(st);S.settings=st}
       for(let k=0;k<lines.length;k+=8)await Promise.all(lines.slice(k,k+8).map(l=>S.db.doc("items/"+l.itemId).update(stamp({status:"beli",soId:id,orderNo:no,supplier:sp,source:"supplier",price:l.price||"",bought:date,eta,ordQty:l.qty}))));
-      S.sos={...(S.sos||{}),[id]:{id,...o}};S.tab="orders";S.ordSeg="so";render();openSoView(id);toast(`Order ${no} disimpan · siap dikirim ke ${sp}`)}
+      S.sos={...(S.sos||{}),[id]:{id,...o}};await syncSupPrice(lines,sp,no).catch(()=>{});S.tab="orders";S.ordSeg="so";render();openSoView(id);toast(`Order ${no} disimpan · siap dikirim ke ${sp}`)}
     catch(e){bt.disabled=false;bt.textContent="Simpan order";fail(e)}};
+  const saveSoEdit=async(sp,no,inc)=>{const bt=$("#so_save");bt.disabled=true;bt.textContent="Menyimpan…";
+    try{const id=E.id;const date=$("#so_date").value||E.date||today(),eta=$("#so_eta").value;
+      const lines=inc.map(l=>{const i=S.items.find(x=>x.id===l.id);const old=(E.lines||[]).find(x=>x.itemId===l.id)||{};return {...old,itemId:l.id,part:i.part||"",desc:i.desc||"",unit:i.unit||"",qty:l.qty,price:Number(l.price)||0,grade:l.grade||"",poNo:i.poNo||"",customer:S.rfqs[i.rfqId]?.customer||""}});
+      const keep=new Set(lines.map(l=>l.itemId));const gone=(E.lines||[]).map(l=>l.itemId).filter(x=>x&&!keep.has(x));
+      const o={...E,no,date,eta,supplier:sp,supAddr:$("#so_addr").value.trim(),supPhone:$("#so_phone").value.trim(),supAttn:$("#so_attn").value.trim(),pay:$("#so_pay").value.trim(),shipTo:$("#so_ship").value.trim(),note:$("#so_note").value.trim(),ppn:$("#so_ppn").checked,sig:$("#so_sig").checked,lines,updatedAt:Date.now(),updatedBy:S.myId||"",rev:(Number(E.rev)||0)+1};delete o.id;
+      o.total=soCalc(o).tot;await S.db.doc("sorders/"+id).set(o);
+      await S.db.doc("suppliers/"+supKey(sp)).set({...((S.suppliers||{})[supKey(sp)]||{}),name:sp,address:o.supAddr,phone:o.supPhone,attn:o.supAttn,updatedAt:Date.now()});
+      for(let k=0;k<lines.length;k+=8)await Promise.all(lines.slice(k,k+8).map(l=>{const i=S.items.find(x=>x.id===l.itemId)||{};return S.db.doc("items/"+l.itemId).update(stamp({soId:id,orderNo:no,supplier:sp,price:l.price||"",eta,ordQty:l.qty,status:soRecvd(i)?i.status:(["kirim"].includes(i.status)?i.status:"beli")}))}));
+      for(let k=0;k<gone.length;k+=8)await Promise.all(gone.slice(k,k+8).map(iid=>{const i=S.items.find(x=>x.id===iid);if(!i||soRecvd(i))return null;return S.db.doc("items/"+iid).update(stamp({soId:"",orderNo:"",bought:"",eta:"",ordQty:"",price:"",status:i.poNo?"po":prePoStatus(i)}))}));
+      S.sos={...(S.sos||{}),[id]:{id,...o}};const ch=lines.filter(l=>{const w=(E.lines||[]).find(x=>x.itemId===l.itemId);return !w||Number(w.price)!==Number(l.price)});
+      await syncSupPrice(lines,sp,no).catch(()=>{});
+      render();openSoView(id);toast(`Order ${no} diperbarui${ch.length?` · ${ch.length} harga baru masuk Riwayat Harga`:""}${gone.length?` · ${gone.length} barang dikeluarkan`:""}. Kirim ulang PDF/WA ke supplier bila perlu.`)}
+    catch(e){bt.disabled=false;bt.textContent="Simpan perubahan";fail(e)}};
 }
 function buyKindSeg(on,its){const ids=its.map(i=>i.id).join(",");return `<div class="seg buy-seg" role="tablist"><button type="button" class="${on==="so"?"on":""}" ${on==="so"?"":`data-sokind="so" data-ids="${ids}"`}>📄 Order ke supplier (PO/WA)</button><button type="button" class="${on==="ecom"?"on":""}" ${on==="ecom"?"":`data-sokind="ecom" data-ids="${ids}"`}>🛒 Beli langsung / e-commerce</button></div>`}
 /* pembelian langsung (e-commerce/toko) tanpa PO ke supplier: tetap tercatat supaya gudang & laporan berjalan */
@@ -2173,7 +2198,7 @@ function openSoView(id){const o=(S.sos||{})[id];if(!o)return;const its=(o.lines|
    <div class="dh"><div><div class="sub">Order ke supplier${o.eta?` · ETA ${dShort(o.eta)}`:""} · diterima ${arr}/${its.length}</div><h2 class="pn" style="font-size:18px">${esc(o.no)}</h2><div class="sub">${esc(o.supplier)} · ${rp(o.total)}</div></div><button type="button" class="ghost" data-close="1" aria-label="Tutup">✕</button></div>
    <div class="db">${o.kind==="ecom"?`<div class="sub">Beli langsung di <b>${esc(o.platform||"")}</b>${o.shop?` · toko ${esc(o.shop)}`:""} · ${dShort(o.date)}${o.inv?` · invoice ${esc(o.inv)}`:""}${o.note?`<br>${esc(o.note)}`:""}</div>
      <div class="tbl-wrap"><table class="mini"><thead><tr><th>Barang</th><th>Untuk</th><th class="num">Qty</th><th class="num">Harga</th><th class="num">Jumlah</th><th>Status</th></tr></thead><tbody>${(o.lines||[]).map(l=>{const i=S.items.find(x=>x.id===l.itemId);return `<tr><td><span class="pn">${esc(l.part)}</span><br>${esc(l.desc)}</td><td>${esc(l.customer||"")}<div class="sub pn">${esc(l.poNo||"")}</div></td><td class="num">${l.qty} ${esc(l.unit||"")}</td><td class="num">${rp(l.price)}</td><td class="num">${rp(l.price*l.qty)}</td><td>${i?esc((ST[i.status]||{}).l||""):"—"}</td></tr>`}).join("")}</tbody></table></div>`:soSheet(o)}</div>
-   <div class="df">${o.kind==="ecom"?"":`<button type="button" data-sopdf="${o.id}" class="primary">Unduh PDF untuk supplier</button><button type="button" data-sowa="${o.id}">Salin teks WA</button>`}<button type="button" data-close="1">Tutup</button></div></div></div>`}
+   <div class="df">${canW()&&o.kind!=="ecom"?`<button type="button" class="ghost" data-soedit="${o.id}" style="margin-right:auto">Ubah order</button>`:""}${o.kind==="ecom"?"":`<button type="button" data-sopdf="${o.id}" class="primary">Unduh PDF untuk supplier</button><button type="button" data-sowa="${o.id}">Salin teks WA</button>`}<button type="button" data-close="1">Tutup</button></div></div></div>`}
 function soWaText(o){return [`*PURCHASE ORDER ${o.no}*`,`Tanggal: ${dShort(o.date)}`,`Kepada: ${o.supplier}`,"",...(o.lines||[]).map((l,i)=>`${i+1}. ${[l.part,l.desc].filter(Boolean).join(" ")}${l.grade?` (${l.grade})`:""} – ${l.qty} ${l.unit||""} × Rp ${fmtN(l.price)}`),"",`Total: Rp ${fmtN(o.total)}${o.ppn?" (termasuk PPN 11%)":""}`,o.eta?`Mohon dikirim paling lambat ${dShort(o.eta)}.`:"",o.pay?`Pembayaran: ${o.pay}`:"",o.note||"","","Terima kasih,","PT. Sentra Mulia Mandiri"].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n")}
 function soCalc(o){const sub=(o.lines||[]).reduce((s,l)=>s+(Number(l.price)||0)*(Number(l.qty)||0),0);const ppn=o.ppn?Math.round(sub*0.11):0;return {sub,ppn,tot:sub+ppn}}
 function soSheet(o){const c=soCalc(o);const L=o.lines||[];
@@ -3232,6 +3257,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.cpodel){deleteCpo(t.dataset.cpodel);return}
   if(t.dataset.cpoview){openCpoView(t.dataset.cpoview);return}
   if(t.dataset.soids){openSoBuilder(t.dataset.soids.split(",").filter(Boolean),t.dataset.sosup);return}
+  if(t.dataset.soedit){openSoBuilder([], null, "", t.dataset.soedit);return}
   if(t.dataset.soecom){openSoBuilder(t.dataset.soecom.split(",").filter(Boolean),"","ecom");return}
   if(t.dataset.sokind){const ids=t.dataset.ids.split(",").filter(Boolean);openSoBuilder(ids,t.dataset.sokind==="ecom"?"":undefined,t.dataset.sokind);return}
   if(t.dataset.soview){openSoView(t.dataset.soview);return}
