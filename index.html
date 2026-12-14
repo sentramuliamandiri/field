@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261209133157"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b3264"><meta name="smm-build" content="20261214113144"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SMM Tracking"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ===== v41 mobile-first layer (HP Android & iOS) ===== */
 #bnav,#fab,#moreSheet{display:none}
 @media (max-width:640px){
@@ -352,7 +352,7 @@ tr.qrow{cursor:pointer}tr.qrow:hover td{background:color-mix(in srgb,var(--accen
 .pp-close{margin:40px 0 0}.pp-sig{height:52px}.pp-sig img{height:46px;width:auto}.pp-signer{display:block;margin-top:6px}
 .seen.lost{color:var(--danger)}.seen.won{color:var(--ok)}
 .oc-row td{vertical-align:middle}.oc-row.lost td{background:color-mix(in srgb,var(--s-kalah) 9%,transparent)}
-.seen{font-size:11px;color:var(--s-po);font-weight:600;white-space:nowrap}
+.seen{font-size:11px;color:var(--s-po);font-weight:600;white-space:normal;line-height:1.35}.seen .og{font-weight:800;letter-spacing:.02em}.seen .ou{font-weight:500;opacity:.85}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--danger);border-radius:6px;color:var(--danger);font-size:13px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:6px;z-index:60;font-size:13px}
 .meta{font-size:12px;color:var(--muted)}
@@ -829,10 +829,10 @@ button.ghq,.btn-q,[data-act="quote"]{background:#eef3fb}
 <div id="overlay"></div><div id="overlay2"></div>
 <div id="toast" class="toast" hidden></div>
 
-<link rel="stylesheet" href="supa.css?v=20261209133157">
-<script src="config.js?v=20261209133157"></script>
+<link rel="stylesheet" href="supa.css?v=20261214113144">
+<script src="config.js?v=20261214113144"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=20261209133157"></script>
+<script src="supa.js?v=20261214113144"></script>
 <script>
 const STATUSES=[
  {k:"baru",l:"Belum Diproses",c:"--s-baru"},
@@ -2407,7 +2407,7 @@ function offerMap(){if(S._omStamp===S._dataStamp)return S._om;const m={};
   for(const q of Object.values(S.quotes||{})){const a=(S.approvals||{})[q.id];if(!a||a.status!=="approved"||a.submittedAt!==q.submittedAt||!a.snapshot)continue;
     const d=a.snapshot.date||"";const byId={};for(const r of a.snapshot.rows||[]){if(r.price===""||r.price==null)continue;(byId[r.id]=byId[r.id]||[]).push(r)}
     for(const [id,rs] of Object.entries(byId)){const prev=m[id];if(prev&&d<prev.date)continue;const dl=hasDL(rs);
-      m[id]={price:Number(rowPrimary(rs[0])),no:q.no,date:d,opts:dl?rs.map(r=>{const x=rowDL(r);return {g:rowGrade(r),d:x.d,l:x.l}}):[]}}}
+      m[id]={price:Number(rowPrimary(rs[0])),no:q.no,date:d,opts:rs.map(r=>{const x=rowDL(r);return {g:rowGrade(r),d:x.d,l:x.l}})}}}
   S._om=m;S._omStamp=S._dataStamp;return m}
 function occOf(it){const r=S.rfqs[it.rfqId]||{};const o=offerMap()[it.id];
   const offered=o?o.price:(it.sellPrice!==""&&it.sellPrice!=null?Number(it.sellPrice):null);const opts=o?o.opts:(it.sellOpts||[]);
@@ -2420,7 +2420,10 @@ function partIndex(){if(S._piStamp===S._dataStamp)return S._pi;const m=new Map()
 function partOcc(part,exceptId){const k=looseKey(part);if(!k)return[];return (partIndex().get(k)||[]).filter(i=>i.id!==exceptId).map(occOf).sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
 function lastOffer(part,exceptId){return partOcc(part,exceptId).find(o=>o.offered!=null)||null}
 const RES={won:{l:"Dapat PO",c:"--s-tiba"},lost:{l:"Tidak diorder",c:"--s-kalah"},open:{l:"Menunggu",c:"--s-tawar"},cancel:{l:"Batal",c:"--s-batal"},none:{l:"Belum ditawarkan",c:"--s-baru"}};
-function offerLine(o,short){if(!o)return "";const r=RES[o.res];return `<div class="seen ${o.res==="lost"?"lost":o.res==="won"?"won":""}" title="${esc(o.customer)} · ${esc(o.quoteNo)}">Terakhir ditawarkan ${rp(o.offered)}${short?"":` · ${dShort(o.date)} · ${esc(o.customer)}`} · ${r.l}</div>`}
+/* harga tawar terakhir + merk/jenisnya (GENUINE, OEM, …) */
+function offerVal(o){const os=(o.opts||[]).filter(x=>x.l!==""||x.d!=="");if(!os.length)return rp(o.offered);
+  return os.slice(0,3).map(x=>`${x.g?`<b class="og">${esc(x.g)}</b> `:""}${rp(x.l!==""?x.l:x.d)}${x.l!==""&&x.d!==""?` <span class="ou">/ udara ${rp(x.d)}</span>`:""}`).join(" · ")+(os.length>3?` · +${os.length-3} jenis`:"")}
+function offerLine(o,short){if(!o)return "";const r=RES[o.res];return `<div class="seen ${o.res==="lost"?"lost":o.res==="won"?"won":""}" title="${esc(o.customer)} · ${esc(o.quoteNo)}">Terakhir ditawarkan ${offerVal(o)}${short?"":` · ${dShort(o.date)} · ${esc(o.customer)}`} · ${r.l}</div>`}
 function offeredTxt(x,brief){const os=(x.opts||[]).filter(o=>o.l!==""||o.d!=="");
   if(!os.length)return x.offered!=null?`<b>${rp(x.offered)}</b>`:`<span class="sub">—</span>`;
   const show=brief?os.slice(0,2):os;
